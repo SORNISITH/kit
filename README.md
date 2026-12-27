@@ -14,12 +14,6 @@ phone, err := kit.Phone("012 345 678", "855") // "+85512345678"
 day := kit.KhmerDate(time.Now())              // "ថ្ងៃទី២៧ ខែធ្នូ ឆ្នាំ២០២៦"
 ```
 
-### Config
-
-| Setting | Type | Default |
-| --- | --- | --- |
-| none | - | - |
-
 ## Custom
 
 ```go
@@ -40,12 +34,6 @@ page := template.New("page.html").Funcs(template.FuncMap{"money": kit.Money, "kh
 | `Slug(text string) string` | `"Green tea, 100 g!"` | `green-tea-100-g` |
 | `Short(text string, most int) string` | `"Hello world", 6` | `Hello…` |
 | `ID() string` | - | 26 letters and numbers, nobody can guess it |
-
-## Endpoints
-
-| Method | Path | Returns |
-| --- | --- | --- |
-| none | - | - |
 
 ## Limits
 
