@@ -19,6 +19,7 @@ import (
 
 var (
 	months   = [...]string{"មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"}
+	days     = [...]string{"អាទិត្យ", "ចន្ទ", "អង្គារ", "ពុធ", "ព្រហស្បតិ៍", "សុក្រ", "សៅរ៍"}
 	notDigit = regexp.MustCompile(`[^0-9]`)
 	amount   = regexp.MustCompile(`^(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$`)
 )
@@ -63,6 +64,15 @@ func Cents(text, currency string) (int64, error) {
 	return cents, nil
 }
 
+// Percent [Public]: 2.5% of $12.50: 1250, 250 -> 31; rounded to the nearest cent.
+func Percent(cents, points int64) int64 {
+	whole, rest, half := cents/10_000*points, cents%10_000*points, int64(5_000)
+	if rest < 0 {
+		half = -half
+	}
+	return whole + (rest+half)/10_000
+}
+
 // KhmerDigits [Public]: "2026" -> "២០២៦".
 func KhmerDigits(text string) string {
 	return strings.Map(func(r rune) rune {
@@ -86,6 +96,17 @@ func Digits(text string) string {
 // KhmerDate [Public]: "ថ្ងៃទី២៧ ខែធ្នូ ឆ្នាំ២០២៦", the day in the time zone of t.
 func KhmerDate(t time.Time) string {
 	return KhmerDigits(fmt.Sprintf("ថ្ងៃទី%d ខែ%s ឆ្នាំ%d", t.Day(), months[t.Month()-1], t.Year()))
+}
+
+// KhmerDay [Public]: "ថ្ងៃអាទិត្យ ទី២៧ ខែធ្នូ ឆ្នាំ២០២៦", with the name of the day.
+func KhmerDay(t time.Time) string {
+	return KhmerDigits(fmt.Sprintf("ថ្ងៃ%s ទី%d ខែ%s ឆ្នាំ%d", days[t.Weekday()], t.Day(), months[t.Month()-1], t.Year()))
+}
+
+// Today [Public]: 00:00 of today in a zone; Today(zone).AddDate(0, 0, -6) = the last 7 days.
+func Today(zone *time.Location) time.Time {
+	now := time.Now().In(zone)
+	return time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, zone)
 }
 
 // Phone [Public]: "012 345 678", "855" -> "+85512345678".
@@ -130,6 +151,17 @@ func Short(text string, most int) string {
 
 // ID [Public]: a new ID that nobody can guess, for a row or a link.
 func ID() string { return strings.ToLower(rand.Text()) }
+
+// Code [Public]: "K7QF-29XM", easy to read and to say, for an order or a ticket.
+func Code() string {
+	const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" // 32, without I O 0 1
+	random := make([]byte, 8)
+	_, _ = rand.Read(random)
+	for i := range random {
+		random[i] = letters[random[i]%32]
+	}
+	return string(random[:4]) + "-" + string(random[4:])
+}
 
 // cut [Private]: the first letters of a text.
 func cut(text string, most int) string {
