@@ -1,5 +1,7 @@
 # kit: Small helper functions
 
+**[Example](https://sornisith.github.io/example/kit)**
+
 Money, Khmer numbers and dates, phone numbers, form checks, codes and calendar files. Only functions: no `Config`, no `Init`, no database, no other libraries.
 
 ## Configuration
